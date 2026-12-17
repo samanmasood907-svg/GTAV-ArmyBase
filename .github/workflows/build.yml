@@ -11,11 +11,13 @@ jobs:
 
       - name: Download ScriptHookV SDK
         run: |
-          Invoke-WebRequest -Uri "http://dev-c.com" -OutFile "sdk.zip" -UserAgent "Mozilla/5.0"
-          Expand-Archive -Path "sdk.zip" -DestinationPath "sdk_temp"
+          git clone https://github.com --depth 1 --filter=blob:none --sparse fivem_sdk
+          cd fivem_sdk
+          git sparse-checkout set vendor/scripthookv
+          cd ..
           New-Item -ItemType Directory -Force -Path "inc", "lib"
-          Copy-Item "sdk_temp\inc\*" -Destination "inc\"
-          Copy-Item "sdk_temp\lib\*" -Destination "lib\"
+          Copy-Item "fivem_sdk\vendor\scripthookv\inc\*" -Destination "inc\"
+          Copy-Item "fivem_sdk\vendor\scripthookv\lib\*" -Destination "lib\"
 
       - name: Setup MSVC
         uses: ilammy/msvc-dev-cmd@v1
