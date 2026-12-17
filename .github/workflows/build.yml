@@ -1,33 +1,16 @@
 name: Build ArmyBase ASI
-
 on: [push, workflow_dispatch]
-
 jobs:
   build:
     runs-on: windows-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Download ScriptHookV SDK
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - name: Compile
         run: |
-          git clone https://github.com --depth 1 --filter=blob:none --sparse fivem_sdk
-          cd fivem_sdk
-          git sparse-checkout set vendor/scripthookv
-          cd ..
-          New-Item -ItemType Directory -Force -Path "inc", "lib"
-          Copy-Item "fivem_sdk\vendor\scripthookv\inc\*" -Destination "inc\"
-          Copy-Item "fivem_sdk\vendor\scripthookv\lib\*" -Destination "lib\"
-
-      - name: Setup MSVC
-        uses: ilammy/msvc-dev-cmd@v1
-
-      - name: Compile ASI
-        run: |
-          cl /LD /O2 /EHsc main.cpp ArmyBase.cpp /I inc /link lib\ScriptHookV.lib user32.lib /OUT:ArmyBase.asi
-
-      - name: Upload ArmyBase.asi
-        uses: actions/upload-artifact@v4
+          lib /def:ScriptHookV.def /out:ScriptHookV.lib /machine:x64
+          cl /LD /O2 /EHsc main.cpp ArmyBase.cpp /I . /link ScriptHookV.lib user32.lib /OUT:ArmyBase.asi
+      - uses: actions/upload-artifact@v4
         with:
           name: ArmyBase-Mod
           path: ArmyBase.asi
