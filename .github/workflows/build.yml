@@ -1,0 +1,31 @@
+name: Build ArmyBase ASI
+
+on: [push, workflow_dispatch]
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download ScriptHookV SDK
+        run: |
+          Invoke-WebRequest -Uri "http://dev-c.com" -OutFile "sdk.zip" -UserAgent "Mozilla/5.0"
+          Expand-Archive -Path "sdk.zip" -DestinationPath "sdk_temp"
+          New-Item -ItemType Directory -Force -Path "inc", "lib"
+          Copy-Item "sdk_temp\inc\*" -Destination "inc\"
+          Copy-Item "sdk_temp\lib\*" -Destination "lib\"
+
+      - name: Setup MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Compile ASI
+        run: |
+          cl /LD /O2 /EHsc main.cpp ArmyBase.cpp /I inc /link lib\ScriptHookV.lib user32.lib /OUT:ArmyBase.asi
+
+      - name: Upload ArmyBase.asi
+        uses: actions/upload-artifact@v4
+        with:
+          name: ArmyBase-Mod
+          path: ArmyBase.asi
